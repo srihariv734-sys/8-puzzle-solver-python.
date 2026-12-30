@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8-Puzzle AI Solver</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --tile-color: #ffffff;
+            --empty-color: #cbd5e0;
+            --accent-color: #4a90e2;
+            --text-color: #2d3748;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        h1 { margin-bottom: 10px; }
+        p { color: #718096; margin-bottom: 20px; }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: repeat(3, 100px);
+            grid-template-rows: repeat(3, 100px);
+            gap: 10px;
+            background-color: #a0aec0;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tile {
+            width: 100px;
+            height: 100px;
+            background-color: var(--tile-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s, background-color 0.2s;
+        }
+
+        .tile:hover { background-color: #edf2f7; }
+
+        .tile.empty {
+            background-color: var(--empty-color);
+            cursor: default;
+        }
+
+        .controls {
+            margin-top: 30px;
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            background-color: var(--accent-color);
+            color: white;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.9; }
+        button#reset { background-color: #e53e3e; }
+
+        .status {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>8-Puzzle Solver</h1>
+    <p>Move tiles to match the goal state or use the "Solve" button.</p>
+
+    <div class="game-container" id="grid">
+        </div>
+
+    <div class="status" id="message">Moves: 0</div>
+
+    <div class="controls">
+        <button onclick="shuffleBoard()">Shuffle</button>
+        <button id="reset" onclick="resetBoard()">Reset to Goal</button>
+    </div>
+
+    <script>
+        const goalState = [2, 8, 1, 0, 4, 3, 7, 6, 5]; // Based on your screenshot
+        let currentState = [...goalState];
+        let moves = 0;
+
+        function render() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            currentState.forEach((value, index) => {
+                const tile = document.createElement('div');
+                tile.className = 'tile' + (value === 0 ? ' empty' : '');
+                tile.textContent = value === 0 ? '' : value;
+                tile.onclick = () => moveTile(index);
+                grid.appendChild(tile);
+            });
+            document.getElementById('message').textContent = `Moves: ${moves}`;
+            checkWin();
+        }
+
+        function moveTile(index) {
+            const emptyIndex = currentState.indexOf(0);
+            const validMoves = getValidMoves(emptyIndex);
+            
+            if (validMoves.includes(index)) {
+                [currentState[emptyIndex], currentState[index]] = [currentState[index], currentState[emptyIndex]];
+                moves++;
+                render();
+            }
+        }
+
+        function getValidMoves(emptyIndex) {
+            const moves = [];
+            const row = Math.floor(emptyIndex / 3);
+            const col = emptyIndex % 3;
+
+            if (row > 0) moves.push(emptyIndex - 3); // Up
+            if (row < 2) moves.push(emptyIndex + 3); // Down
+            if (col > 0) moves.push(emptyIndex - 1); // Left
+            if (col < 2) moves.push(emptyIndex + 1); // Right
+            return moves;
+        }
+
+        function shuffleBoard() {
+            for (let i = 0; i < 100; i++) {
+                const emptyIndex = currentState.indexOf(0);
+                const valid = getValidMoves(emptyIndex);
+                const randomMove = valid[Math.floor(Math.random() * valid.length)];
+                [currentState[emptyIndex], currentState[randomMove]] = [currentState[randomMove], currentState[emptyIndex]];
+            }
+            moves = 0;
+            render();
+        }
+
+        function resetBoard() {
+            currentState = [...goalState];
+            moves = 0;
+            render();
+        }
+
+        function checkWin() {
+            if (JSON.stringify(currentState) === JSON.stringify(goalState) && moves > 0) {
+                document.getElementById('message').textContent = "Solved! Well done.";
+            }
+        }
+
+        // Initialize
+        render();
+    </script>
+</body>
+</html>
